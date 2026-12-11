@@ -2,6 +2,8 @@ import { Router } from 'express';
 import admin from 'firebase-admin';
 import { getDb } from '../services/firebase.service.js';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { generarResumen } from '../services/dailySummary.service.js';
+import { fechaAr } from '../services/dailySummary.logic.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -323,6 +325,20 @@ router.get('/', async (req, res) => {
     });
   } catch (err) {
     console.error('[stats]', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/stats/resumen-dia?fecha=2026-12-11 (por defecto, hoy en Argentina)
+// Arma el resumen del día al momento. No lo guarda: el guardado lo hace el
+// resumen automático de cada madrugada (dailySummary.service.js).
+router.get('/resumen-dia', async (req, res) => {
+  try {
+    const fecha = req.query.fecha ?? fechaAr(new Date());
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return res.status(400).json({ error: 'fecha inválida (YYYY-MM-DD)' });
+    res.json(await generarResumen(fecha, { guardar: false }));
+  } catch (err) {
+    console.error('[stats] resumen-dia:', err.message);
     res.status(500).json({ error: err.message });
   }
 });

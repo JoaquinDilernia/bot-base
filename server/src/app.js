@@ -22,6 +22,7 @@ import redirectRoutes from './routes/redirect.routes.js';
 import { seedAgentsIfNeeded } from './services/auth.service.js';
 import { seedAreasIfNeeded } from './services/area.service.js';
 import { requireAuth, requireAtLeastAtencionCliente } from './middleware/requireAuth.js';
+import { programarResumenDiario } from './services/dailySummary.service.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -90,6 +91,7 @@ app.get('/health', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`[server] BOT-BASE corriendo en puerto ${PORT}`);
+  programarResumenDiario();
 });
 
 export default app;
